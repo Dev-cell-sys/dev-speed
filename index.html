@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>WiFi Speed Tester</title><style>body{font-family:Arial;margin:0;background:#082f49;color:#fff;text-align:center;padding:30px 16px}.big{font-size:64px;font-weight:bold}button{background:#0ea5e9;color:#fff;border:0;padding:16px 34px;border-radius:30px;font-weight:bold;font-size:18px}</style></head><body>
+<h1>📶 WiFi Speed Tester</h1>
+<div class="big" id="speed">--</div>
+<p>Mbps download</p>
+<p id="status">Tap start, e go use small data</p>
+<button onclick="test()">▶️ Start Test</button>
+<script>
+async function test(){
+ const s=document.getElementById('status'),sp=document.getElementById('speed');
+ s.textContent='⏳ Testing ping...';
+ let t0=performance.now();
+ await fetch('https://speed.cloudflare.com/__down?bytes=1000',{cache:'no-store'});
+ let ping=Math.round(performance.now()-t0);
+ s.textContent='⏳ Ping '+ping+'ms, testing download...';
+ const bytes=10000000; t0=performance.now();
+ const r=await fetch('https://speed.cloudflare.com/__down?bytes='+bytes,{cache:'no-store'});
+ await r.arrayBuffer();
+ let sec=(performance.now()-t0)/1000;
+ let mbps=(bytes*8/1000000/sec).toFixed(1);
+ sp.textContent=mbps;
+ s.textContent='✅ Ping: '+ping+'ms | '+(mbps>25?'Fast 🔥':mbps>10?'Good 🙂':mbps>3?'Fair 😐':'Slow 🐌');
+}
+</script></body></html>
